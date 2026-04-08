@@ -1,0 +1,7 @@
+.git
+target/*.original
+.idea
+.vscode
+node_modules
+*.log
+README.md
