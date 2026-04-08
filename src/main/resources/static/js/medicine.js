@@ -15,7 +15,7 @@ function loadMedicines() {
         });
 }
 
-/* ================= RENDER (FIXED NO FLICKER) ================= */
+/* ================= RENDER ================= */
 function renderMedicines(data) {
 
     const container = document.getElementById("medicineList");
@@ -46,42 +46,44 @@ function renderMedicines(data) {
         `;
     });
 
-    container.innerHTML = html; // ✅ SINGLE RENDER
+    container.innerHTML = html;
 }
 
-/* ================= SEARCH ================= */
+/* ================= FILTER LOGIC ================= */
+function applyFilters() {
+
+    const searchInput = document.getElementById("searchInput");
+    const categoryInput = document.getElementById("categoryFilter");
+
+    const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    const categoryValue = categoryInput ? categoryInput.value.toLowerCase().trim() : "";
+
+    const filtered = allMedicines.filter(m => {
+
+        const nameMatch = m.name.toLowerCase().includes(searchValue);
+
+        const categoryMatch = categoryValue
+            ? (m.category || "").toLowerCase().trim() === categoryValue
+            : true;
+
+        return nameMatch && categoryMatch;
+    });
+
+    renderMedicines(filtered);
+}
+
+/* ================= EVENTS ================= */
 document.addEventListener("DOMContentLoaded", () => {
 
     const search = document.getElementById("searchInput");
     const category = document.getElementById("categoryFilter");
 
     if (search) {
-        search.addEventListener("input", function () {
-
-            const value = this.value.toLowerCase();
-
-            const filtered = allMedicines.filter(m =>
-                m.name.toLowerCase().includes(value)
-            );
-
-            renderMedicines(filtered);
-        });
+        search.addEventListener("input", applyFilters);
     }
 
     if (category) {
-        category.addEventListener("change", function () {
-
-            const value = this.value;
-
-            if (!value) {
-                renderMedicines(allMedicines);
-                return;
-            }
-
-            const filtered = allMedicines.filter(m => m.category === value);
-
-            renderMedicines(filtered);
-        });
+        category.addEventListener("change", applyFilters);
     }
 });
 
